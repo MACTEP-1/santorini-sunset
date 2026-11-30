@@ -1,8 +1,9 @@
 <properties>
     <property id="ShowSeconds" type="boolean">false</property>
-    <!-- 0 = Photo, 1 = Vector - defaults to Photo since that's this face's
-         actual identity now; Vector is the lighter-weight fallback. -->
-    <property id="Background" type="number">0</property>
+    <!-- 0 = Photo, 1 = Vector, 2 = Auto (default since 1.3.0): photo on
+         AMOLED screens, vector on MIP screens (fenix 7 series) where the
+         photo dithers badly. Existing installs keep whatever they had. -->
+    <property id="Background" type="number">2</property>
 
     <!-- Which stat each of the 3 badge circles shows. Values match
          SantoriniSunsetView.mc's FIELD_* constants exactly:
@@ -36,4 +37,13 @@
          SantoriniSunsetView.mc's STEP_RING_* constants for why this
          doesn't show in Analog. Default true (on). -->
     <property id="ShowStepRing" type="boolean">true</property>
+
+    <!-- Optional "Follow a team" score line (TeamScoreService.mc). OFF by
+         default. FollowTeamId is a football-data.org team ID picked from
+         the list (0 = "Other", which uses FollowTeamCustomId instead).
+         FootballDataKey is the user's OWN free football-data.org key. -->
+    <property id="FollowTeam" type="boolean">false</property>
+    <property id="FollowTeamId" type="number">0</property>
+    <property id="FollowTeamCustomId" type="number">0</property>
+    <property id="FootballDataKey" type="string"></property>
 </properties>
