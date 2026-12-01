@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Follow a team — Santorini Sunset</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; max-width: 680px; margin: 40px auto; padding: 0 20px; line-height: 1.6; color: #222; }
+  h1 { font-size: 1.6em; }
+  h2 { font-size: 1.2em; margin-top: 1.8em; }
+  li { margin-bottom: 0.4em; }
+  code, .ui { background: #f2f2f2; border-radius: 4px; padding: 1px 5px; font-size: 0.95em; }
+  .note { background: #f6f8fa; border-left: 4px solid #c33; padding: 10px 14px; margin: 1.2em 0; }
+  footer { margin-top: 3em; font-size: 0.85em; color: #666; }
+</style>
+</head>
+<body>
+<h1>Follow a team — Santorini Sunset</h1>
+<p>Santorini Sunset can show your club's match score right on the watch face, on match days. This page explains how to switch it on. It takes about five minutes, and it's free.</p>
+
+<div class="note">The feature is <strong>off by default</strong>. It needs a free personal key from football-data.org, the service the scores come from. Each user gets their own key, so you're not sharing a limit with anyone else.</div>
+
+<h2>1. Get your free football-data.org key</h2>
+<ol>
+  <li>On your phone or computer, go to <a href="https://www.football-data.org/client/register">football-data.org/client/register</a>.</li>
+  <li>Fill in the short form, tick <span class="ui">I accept the terms and conditions</span>, and tap <span class="ui">Create account</span>. This gives you their <strong>Free</strong> plan. It costs nothing and needs no payment card.</li>
+  <li>football-data.org sends you your key. They call it an <em>API token</em>: a long string of letters and numbers. Check your email, including the spam folder.</li>
+</ol>
+<p>Lost it? On their <a href="https://www.football-data.org/client/login">sign-in page</a>, use <span class="ui">Forgot your token? Resend it.</span></p>
+
+<h2>2. Enter it in the watch face settings</h2>
+<p>Your watch needs to be connected to your phone. In the <strong>Garmin Connect</strong> app:</p>
+<ol>
+  <li>Open the main menu, select <span class="ui">Garmin Devices</span>, then your watch.</li>
+  <li>Select <span class="ui">Appearance</span> &gt; <span class="ui">Watch Faces</span>, tap <strong>Santorini Sunset</strong>, then tap <span class="ui">Settings</span>.</li>
+  <li>Turn on <span class="ui">Follow a team</span>.</li>
+  <li>Under <span class="ui">Team</span>, pick your club. The list has every club in Serie A, the Premier League, La Liga, the Bundesliga and Ligue 1.</li>
+  <li>Under <span class="ui">Your football-data.org API key</span>, paste the key from step 1. Copy and paste it rather than typing it, and make sure there are no spaces before or after it.</li>
+  <li>Tap <span class="ui">Done</span>. The settings sync to your watch.</li>
+</ol>
+<p>Using the <strong>Connect IQ Store</strong> app instead? Go to <span class="ui">My Device</span> &gt; <span class="ui">My Watch Faces</span> &gt; <strong>Santorini Sunset</strong> &gt; <span class="ui">Settings</span>, then <span class="ui">Save</span>.</p>
+<p>These steps follow <a href="https://apps.garmin.com/settingsHelp">Garmin's own instructions</a> for changing watch face settings.</p>
+
+<h2>3. What you'll see</h2>
+<p>On match days the score takes over the date line:</p>
+<ul>
+  <li>From 90 minutes before kickoff: <code>MIL v INT 20:45</code> (kickoff in your local time)</li>
+  <li>During the match: <code>MIL 1-0 INT</code>, with <code>HT</code> at half time</li>
+  <li>After the final whistle: <code>MIL 2-1 INT FT</code>, for a few hours</li>
+</ul>
+<p>The home team is shown first. The rest of the time you see the date as usual.</p>
+
+<h2>Good to know</h2>
+<ul>
+  <li><strong>Scores trail the real match by a few minutes.</strong> The watch checks every 5 minutes (the most often Garmin allows), and football-data.org's free plan delays scores slightly on top of that.</li>
+  <li><strong>Competitions:</strong> league matches, plus the Champions League. Domestic cups may not show up on the free plan.</li>
+  <li><strong>Your phone must be nearby</strong> with Bluetooth on and Garmin Connect running. The watch gets the score through your phone.</li>
+  <li><strong>Battery:</strong> a small check every 5 minutes while the feature is on. With it off, the watch face doesn't check at all.</li>
+  <li><strong>Club not in the list?</strong> Choose <span class="ui">Other</span> under Team and enter its football-data.org team ID under <span class="ui">Team ID</span>. Not sure of the ID? Ask via the <em>Contact Developer</em> link on the Connect IQ Store page.</li>
+</ul>
+
+<h2>Not working?</h2>
+<ul>
+  <li><strong>Just switched it on?</strong> The first update can take up to 5 minutes.</li>
+  <li><strong>No match today?</strong> The score only appears from 90 minutes before kickoff until a few hours after the final whistle.</li>
+  <li><strong>Check the key:</strong> paste it again, with no spaces before or after.</li>
+  <li><strong>Check the connection:</strong> make sure your watch shows as connected in Garmin Connect.</li>
+</ul>
+
+<h2>Privacy</h2>
+<p>When the feature is on, the watch face asks football-data.org for your team's matches, through your phone. The request contains only the team, a date range and your key. No location, health or personal data is sent. Details are in the <a href="https://mactep-1.github.io/santorini-sunset/privacy.html">privacy policy</a>.</p>
+
+<footer>Santorini Sunset is an independent watch face. Scores are provided by football-data.org.</footer>
+</body>
+</html>
