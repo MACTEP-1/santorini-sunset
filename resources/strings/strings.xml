@@ -78,9 +78,12 @@
     <string id="SettingBackgroundAuto">Auto (photo on AMOLED screens, drawing on others)</string>
 
     <!-- Optional "Follow a team" score line - see TeamScoreService.mc. -->
-    <string id="SettingFollowTeam">Follow a team (shows its score on match days; needs your own free key below)</string>
-    <string id="SettingFollowTeamId">Team</string>
-    <string id="SettingFollowTeamCustomId">Team ID (only used when Team is "Other")</string>
+    <string id="SettingFollowTeam">Follow your teams (shows their scores on match days; needs your own free key below)</string>
+    <string id="SettingFollowTeamId">Team 1</string>
+    <string id="SettingFollowTeamCustomId">Team 1 ID (only used when Team 1 is "Other")</string>
+    <string id="SettingFollowTeam2Id">Team 2 (optional)</string>
+    <string id="SettingFollowTeam3Id">Team 3 (optional)</string>
+    <string id="TeamNone">None</string>
     <string id="SettingFootballDataKey">Your football-data.org API key (free at football-data.org)</string>
     <string id="TeamOther">Other (enter team ID below)</string>
     <string id="Team102">Atalanta (Serie A)</string>

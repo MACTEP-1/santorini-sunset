@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Follow a team — Santorini Sunset</title>
+<title>Follow your teams — Santorini Sunset</title>
 <style>
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; max-width: 680px; margin: 40px auto; padding: 0 20px; line-height: 1.6; color: #222; }
   h1 { font-size: 1.6em; }
@@ -15,8 +15,8 @@
 </style>
 </head>
 <body>
-<h1>Follow a team — Santorini Sunset</h1>
-<p>Santorini Sunset can show your club's match score right on the watch face, on match days. This page explains how to switch it on. It takes about five minutes, and it's free.</p>
+<h1>Follow your teams — Santorini Sunset</h1>
+<p>Santorini Sunset can show the match scores of up to three clubs right on the watch face, on match days. This page explains how to switch it on. It takes about five minutes, and it's free.</p>
 
 <div class="note">The feature is <strong>off by default</strong>. It needs a free personal key from football-data.org, the service the scores come from. Each user gets their own key, so you're not sharing a limit with anyone else.</div>
 
@@ -33,8 +33,9 @@
 <ol>
   <li>Open the main menu, select <span class="ui">Garmin Devices</span>, then your watch.</li>
   <li>Select <span class="ui">Appearance</span> &gt; <span class="ui">Watch Faces</span>, tap <strong>Santorini Sunset</strong>, then tap <span class="ui">Settings</span>.</li>
-  <li>Turn on <span class="ui">Follow a team</span>.</li>
-  <li>Under <span class="ui">Team</span>, pick your club. The list has every club in Serie A, the Premier League, La Liga, the Bundesliga and Ligue 1.</li>
+  <li>Turn on <span class="ui">Follow your teams</span>.</li>
+  <li>Under <span class="ui">Team 1</span>, pick your club. The list has every club in Serie A, the Premier League, La Liga, the Bundesliga and Ligue 1.</li>
+  <li>Optional: pick up to two more clubs under <span class="ui">Team 2</span> and <span class="ui">Team 3</span>. Leave them on <span class="ui">None</span> if you only follow one.</li>
   <li>Under <span class="ui">Your football-data.org API key</span>, paste the key from step 1. Copy and paste it rather than typing it, and make sure there are no spaces before or after it.</li>
   <li>Tap <span class="ui">Done</span>. The settings sync to your watch.</li>
 </ol>
@@ -49,26 +50,27 @@
   <li>After the final whistle: <code>MIL 2-1 INT FT</code>, for a few hours</li>
 </ul>
 <p>The home team is shown first. The rest of the time you see the date as usual.</p>
+<p>If you follow more than one club, the most important match is shown: a live match first, then a result that's just finished, then the next kickoff. If two of your clubs are playing at the same time, the line switches between the two scores every few seconds while you're looking at the watch. When the screen is dimmed it shows the club higher in your list (Team 1 before Team 2).</p>
 
 <h2>Good to know</h2>
 <ul>
-  <li><strong>Scores trail the real match by a few minutes.</strong> The watch checks every 5 minutes (the most often Garmin allows), and football-data.org's free plan delays scores slightly on top of that.</li>
-  <li><strong>Competitions:</strong> league matches, plus the Champions League. Domestic cups may not show up on the free plan.</li>
+  <li><strong>Scores trail the real match by a few minutes.</strong> The watch checks every 5 minutes (the most often Garmin allows), and football-data.org's free plan delays scores slightly on top of that. If two of your clubs are playing at the same time, each one's score is checked every 10 minutes instead.</li>
+  <li><strong>Competitions:</strong> league matches and the Champions League. The free plan does <em>not</em> include the Europa League, the Conference League or domestic cups (such as the FA Cup, Coppa Italia or Copa del Rey), so those matches won't appear and the watch shows the date instead.</li>
   <li><strong>Your phone must be nearby</strong> with Bluetooth on and Garmin Connect running. The watch gets the score through your phone.</li>
   <li><strong>Battery:</strong> a small check every 5 minutes while the feature is on. With it off, the watch face doesn't check at all.</li>
-  <li><strong>Club not in the list?</strong> Choose <span class="ui">Other</span> under Team and enter its football-data.org team ID under <span class="ui">Team ID</span>. Not sure of the ID? Ask via the <em>Contact Developer</em> link on the Connect IQ Store page.</li>
+  <li><strong>Club not in the list?</strong> Choose <span class="ui">Other</span> under Team 1 and enter its football-data.org team ID under <span class="ui">Team 1 ID</span>. Not sure of the ID? Ask via the <em>Contact Developer</em> link on the Connect IQ Store page.</li>
 </ul>
 
 <h2>Not working?</h2>
 <ul>
-  <li><strong>Just switched it on?</strong> The first update can take up to 5 minutes.</li>
+  <li><strong>Just switched it on?</strong> The first update can take up to 5 minutes, or up to 15 with three clubs chosen.</li>
   <li><strong>No match today?</strong> The score only appears from 90 minutes before kickoff until a few hours after the final whistle.</li>
   <li><strong>Check the key:</strong> paste it again, with no spaces before or after.</li>
   <li><strong>Check the connection:</strong> make sure your watch shows as connected in Garmin Connect.</li>
 </ul>
 
 <h2>Privacy</h2>
-<p>When the feature is on, the watch face asks football-data.org for your team's matches, through your phone. The request contains only the team, a date range and your key. No location, health or personal data is sent. Details are in the <a href="https://mactep-1.github.io/santorini-sunset/privacy.html">privacy policy</a>.</p>
+<p>When the feature is on, the watch face asks football-data.org for your clubs' matches, through your phone. The request contains only the team, a date range and your key. No location, health or personal data is sent. Details are in the <a href="https://mactep-1.github.io/santorini-sunset/privacy.html">privacy policy</a>.</p>
 
 <footer>Santorini Sunset is an independent watch face. Scores are provided by football-data.org.</footer>
 </body>

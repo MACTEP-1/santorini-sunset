@@ -1,4 +1,5 @@
 using Toybox.Application.Properties;
+using Toybox.Application.Storage;
 using Toybox.Background;
 using Toybox.Communications;
 using Toybox.Lang;
@@ -7,51 +8,68 @@ using Toybox.Time;
 using Toybox.Time.Gregorian;
 
 //
-// TeamScoreService.mc - optional "Follow a team" score line.
+// TeamScoreService.mc - optional "Follow a team" score line (up to 3 clubs).
 // Identical copy in rossonero and santorini-sunset (keep them in sync).
-// milan-personal has its own Milan-only version (MilanScoreService.mc).
+// milan-personal has its own version (MilanScoreService.mc + ScoreLogic.mc).
 //
 // OFF by default. The user turns it on in the Garmin Connect app settings,
-// picks a club, and pastes in their OWN free football-data.org API key -
-// there is no shared key and no server of ours involved, so every user has
-// their own rate limit (free plan: 10 requests/minute; this makes one
-// request every 5 minutes) and nothing about them reaches us.
+// picks up to three clubs, and pastes in their OWN free football-data.org
+// API key - there is no shared key and no server of ours involved, so
+// every user has their own rate limit (free plan: 10 requests/minute; this
+// makes one request every 5 minutes) and nothing about them reaches us.
 //
 // When on, Garmin wakes TeamScoreService every 5 minutes in a separate,
-// low-memory background process. It asks football-data.org for the
-// club's matches from yesterday to tomorrow (UTC), shrinks each match to
-// a few small fields, and hands them to the foreground via
-// Background.exit() -> <App>.onBackgroundData() -> Application.Storage.
-// The view's teamScoreText() decides what (if anything) to show on the
-// date line. Free-plan scores are delayed by an amount football-data.org
-// doesn't state; confirmed on a real Venu 2 (milan-personal, Nov 2026)
-// that the score does update during play.
+// low-memory background process. Each run asks football-data.org for ONE
+// club's matches from yesterday to tomorrow (UTC), shrinks each match to a
+// few small fields, and hands them to the foreground via Background.exit()
+// -> <App>.onBackgroundData() -> TeamScoreLogic.merge() -> Storage.
+// TeamScoreLogic.nextTeam() picks which club the next run fetches: clubs
+// with a match about to start or in progress every run (taking turns if
+// several), otherwise all clubs in turn. The view's teamScoreText()
+// decides what (if anything) to show on the date line. Free-plan scores
+// are delayed by an amount football-data.org doesn't state; confirmed on a
+// real Venu 2 (milan-personal, Nov 2026) that the score updates in play.
 //
 
 // Settings helpers, shared by the background service and the view.
 (:background)
 module TeamScore {
 
-    // On, a team chosen, and a key entered.
+    const MAX_TEAMS = 3;
+
+    // On, at least one team chosen, and a key entered.
     function enabled() as Lang.Boolean {
         var on = Properties.getValue("FollowTeam");
         if (!(on instanceof Lang.Boolean) || !(on as Lang.Boolean)) {
             return false;
         }
-        return teamId() > 0 && apiKey().length() > 0;
+        return teamIds().size() > 0 && apiKey().length() > 0;
     }
 
-    // The list pick, or the typed-in ID when the list is on "Other".
-    function teamId() as Lang.Number {
-        var pick = Properties.getValue("FollowTeamId");
-        if (pick instanceof Lang.Number && pick > 0) {
-            return pick;
+    // The chosen teams in priority order, without blanks or repeats:
+    // Team 1 (its list pick, or the typed-in ID when the list is on
+    // "Other"), then Team 2 and Team 3 (0 = "None").
+    function teamIds() as Lang.Array<Lang.Number> {
+        var ids = [] as Lang.Array<Lang.Number>;
+        var first = numberSetting("FollowTeamId");
+        if (first <= 0) {
+            first = numberSetting("FollowTeamCustomId");
         }
-        var custom = Properties.getValue("FollowTeamCustomId");
-        if (custom instanceof Lang.Number && custom > 0) {
-            return custom;
+        addTeam(ids, first);
+        addTeam(ids, numberSetting("FollowTeam2Id"));
+        addTeam(ids, numberSetting("FollowTeam3Id"));
+        return ids;
+    }
+
+    function addTeam(ids as Lang.Array<Lang.Number>, id as Lang.Number) as Void {
+        if (id > 0 && ids.indexOf(id) < 0 && ids.size() < MAX_TEAMS) {
+            ids.add(id);
         }
-        return 0;
+    }
+
+    function numberSetting(key as Lang.String) as Lang.Number {
+        var v = Properties.getValue(key);
+        return (v instanceof Lang.Number) ? v as Lang.Number : 0;
     }
 
     function apiKey() as Lang.String {
@@ -73,12 +91,20 @@ class TeamScoreService extends System.ServiceDelegate {
         ServiceDelegate.initialize();
     }
 
+    // ONE request per run. Several requests chained in one run took longer
+    // than Garmin's 30-second limit for a background run on a real watch
+    // (requests go over Bluetooth through the phone), so the run was cut
+    // off before saving anything - found on milan-personal 1.4.0, Dec 2026.
+    // The foreground decides which team is next (TeamScoreLogic.nextTeam)
+    // and stores it in "teamNextTid".
     function onTemporalEvent() as Void {
         if (!TeamScore.enabled()) {
             Background.exit({ "err" => "off" });
             return;
         }
-        _teamId = TeamScore.teamId();
+        var ids = TeamScore.teamIds();
+        var next = Storage.getValue("teamNextTid");
+        _teamId = (next instanceof Lang.Number && ids.indexOf(next) >= 0) ? next as Lang.Number : ids[0];
 
         var now = Time.now();
         var day = new Time.Duration(Gregorian.SECONDS_PER_DAY);
@@ -103,11 +129,11 @@ class TeamScoreService extends System.ServiceDelegate {
     //   400 = bad request, 403 = bad/missing key, 404 = unknown team ID,
     //   429 = rate limited.
     function onResponse(code as Lang.Number, data as Lang.Dictionary or Lang.String or Null) as Void {
-        System.println("TeamScore: HTTP " + code.format("%d"));
+        System.println("TeamScore: team " + _teamId.format("%d") + " HTTP " + code.format("%d"));
         if (code != 200 || !(data instanceof Lang.Dictionary)) {
-            // Don't send an empty list - that would wipe the last good
-            // result. The foreground ignores anything without an "m" key.
-            Background.exit({ "err" => code });
+            // No "m" key: the foreground keeps the last good result and
+            // just moves on to the next team.
+            Background.exit({ "err" => code, "tid" => _teamId });
             return;
         }
 
@@ -119,6 +145,7 @@ class TeamScoreService extends System.ServiceDelegate {
                 if (m instanceof Lang.Dictionary) {
                     var small = shrink(m);
                     if (small != null) {
+                        small["tid"] = _teamId;
                         out.add(small);
                         System.println("TeamScore:   " + small["h"] + " v " + small["a"]
                             + " status=" + small["s"] + " kickoff=" + m["utcDate"]
@@ -127,8 +154,6 @@ class TeamScoreService extends System.ServiceDelegate {
                 }
             }
         }
-        // "tid" lets the view ignore a result fetched for a previously
-        // selected team after the user switches clubs.
         Background.exit({ "t" => Time.now().value(), "tid" => _teamId, "m" => out });
     }
 

@@ -445,7 +445,7 @@ class SantoriniSunsetView extends WatchUi.WatchFace {
         // in-app language setting so the English string form is fine here.
         // On match days of the followed team, the score line takes over
         // this spot - see teamScoreText() below.
-        var str = teamScoreText();
+        var str = teamScoreText(awake);
         if (str == null) {
             var weekday = now.day_of_week as Lang.String;
             var day = now.day as Lang.Number;
@@ -479,15 +479,18 @@ class SantoriniSunsetView extends WatchUi.WatchFace {
 
     // ---- Optional "Follow a team" score line ------------------------------
     //
-    // Fed by TeamScoreService.mc (background fetch every 5 minutes while
-    // the feature is on). Replaces the date line:
+    // Fed by TeamScoreService.mc (one team per 5-minute background fetch,
+    // merged by TeamScoreLogic.mc). Replaces the date line:
     //   - from 90 min before kickoff:  "MIL v INT 20:45"
     //   - while live:                  "MIL 1-0 INT"  ("... HT" at half time)
     //   - after the final whistle:     "MIL 2-1 INT FT", until 5h after kickoff
-    // Home team first. Returns null (= show the date) the rest of the
-    // time, or when the feature is off. Same logic as milan-personal's
-    // milanScoreText(), which was tested on a real Venu 2 during a match.
-    function teamScoreText() as Lang.String or Null {
+    // Home team first. With several teams the most important match wins:
+    // live > just finished > about to start. Two followed teams live at
+    // once alternate every 5 seconds while the watch is awake; always-on
+    // mode shows the earlier team in the settings (Team 1 before Team 2...).
+    // Returns null (= show the date) otherwise, or when the feature is off.
+    // Same logic as milan-personal, tested on a real Venu 2.
+    function teamScoreText(awake as Lang.Boolean) as Lang.String or Null {
         if (!TeamScore.enabled()) {
             return null;
         }
@@ -495,37 +498,61 @@ class SantoriniSunsetView extends WatchUi.WatchFace {
         if (!(data instanceof Lang.Dictionary)) {
             return null;
         }
-        // Ignore a result fetched for a team the user has since switched
-        // away from.
-        var tid = data["tid"];
-        if (!(tid instanceof Lang.Number) || tid != TeamScore.teamId()) {
-            return null;
-        }
         var list = data["m"];
         if (!(list instanceof Lang.Array)) {
             return null;
         }
 
+        // Only matches fetched for a currently chosen team, in team order.
+        var ids = TeamScore.teamIds();
         var now = Time.now().value();
-        var best = null as Lang.Dictionary or Null;
         var bestRank = 0;
         for (var i = 0; i < list.size(); i += 1) {
             var m = list[i];
-            if (m instanceof Lang.Dictionary) {
-                var rank = matchRank(m, now);
-                if (rank > bestRank) {
-                    best = m;
-                    bestRank = rank;
+            if (m instanceof Lang.Dictionary && ids.indexOf(m["tid"]) >= 0) {
+                var r = matchRank(m, now);
+                if (r > bestRank) {
+                    bestRank = r;
                 }
             }
         }
-        if (best == null) {
+        if (bestRank == 0) {
             return null;
+        }
+        var picks = [] as Lang.Array<Lang.Dictionary>;
+        for (var t = 0; t < ids.size(); t += 1) {
+            for (var i = 0; i < list.size(); i += 1) {
+                var m = list[i];
+                if (m instanceof Lang.Dictionary && m["tid"] == ids[t] && matchRank(m, now) == bestRank) {
+                    picks.add(m);
+                }
+            }
+        }
+        if (picks.size() == 0) {
+            return null;
+        }
+
+        var best = picks[0];
+        if (bestRank == 4) {
+            // Two or more live at once: take turns every 5 seconds while
+            // awake (the 1-second tick timer keeps redrawing then).
+            if (awake && picks.size() > 1) {
+                best = picks[(now / 5) % picks.size()];
+            }
+        } else {
+            // Finished: the most recent one. Upcoming: the soonest one.
+            for (var i = 1; i < picks.size(); i += 1) {
+                var k = picks[i]["k"] as Lang.Number;
+                var bestK = best["k"] as Lang.Number;
+                if ((bestRank == 2 && k > bestK) || (bestRank == 1 && k < bestK)) {
+                    best = picks[i];
+                }
+            }
         }
 
         var home = best["h"] as Lang.String;
         var away = best["a"] as Lang.String;
-        if (bestRank == 1) {
+        if (bestRank == 1 || bestRank == 3) {
             // Not started yet, as far as the (delayed) data knows.
             var kick = best["k"] as Lang.Number;
             if (now < kick) {
@@ -544,25 +571,9 @@ class SantoriniSunsetView extends WatchUi.WatchFace {
         return line;
     }
 
-    // 3 = live, 2 = recently finished, 1 = about to start, 0 = don't show.
+    // Same ranking the background bookkeeping uses - see TeamScoreLogic.mc.
     function matchRank(m as Lang.Dictionary, now as Lang.Number) as Lang.Number {
-        var k = m["k"];
-        var s = m["s"];
-        if (!(k instanceof Lang.Number) || !(s instanceof Lang.String)) {
-            return 0;
-        }
-        if (s.equals("IN_PLAY") || s.equals("PAUSED") || s.equals("EXTRA_TIME") || s.equals("PENALTY_SHOOTOUT")) {
-            // Time-boxed so a stale "live" score can't stick around forever
-            // if the phone drops off mid-match.
-            return (now < k + 4 * 3600) ? 3 : 0;
-        }
-        if (s.equals("FINISHED") || s.equals("AWARDED")) {
-            return (now >= k && now < k + 5 * 3600) ? 2 : 0;
-        }
-        if (s.equals("SCHEDULED") || s.equals("TIMED")) {
-            return (now >= k - 90 * 60 && now < k + 3 * 3600) ? 1 : 0;
-        }
-        return 0; // POSTPONED, SUSPENDED, CANCELLED
+        return TeamScoreLogic.matchRank(m, now);
     }
 
     function goalsText(g) as Lang.String {

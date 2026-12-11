@@ -45,5 +45,8 @@
     <property id="FollowTeam" type="boolean">false</property>
     <property id="FollowTeamId" type="number">0</property>
     <property id="FollowTeamCustomId" type="number">0</property>
+    <!-- 1.4.0: optional second and third team, 0 = None. -->
+    <property id="FollowTeam2Id" type="number">0</property>
+    <property id="FollowTeam3Id" type="number">0</property>
     <property id="FootballDataKey" type="string"></property>
 </properties>
