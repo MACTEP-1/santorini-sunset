@@ -153,10 +153,15 @@ class SantoriniSunsetView extends WatchUi.WatchFace {
     function onExitSleep() as Void {
         _isAwake = true;
         startTicking();
+        checkGoal();
+        if (TEST_GOAL && goalAnimationOn()) {
+            startGoal("MIL 1-0 TST");
+        }
     }
 
     function onEnterSleep() as Void {
         _isAwake = false;
+        _goalText = null;
         stopTicking();
         WatchUi.requestUpdate();
     }
@@ -175,7 +180,115 @@ class SantoriniSunsetView extends WatchUi.WatchFace {
     }
 
     function onTick() as Void {
+        if (_goalText == null) {
+            if (TeamScoreLogic.goalPending) {
+                checkGoal(); // a goal can also arrive while you're looking
+            }
+        } else if (System.getTimer() - _goalStart > GOAL_MS) {
+            _goalText = null;
+            stopTicking();
+            startTicking(); // back to once a second
+        }
         WatchUi.requestUpdate();
+    }
+
+    // ---- Goal animation (1.5.0, first tried in milan-personal) ------------
+    //
+    // TeamScoreLogic.noteGoal() leaves a "teamGoal" note when a followed
+    // team scores; the next time the watch is awake this plays GOAL_MS of
+    // a sun rising over the sea with a pulsing GOAL! and the score, once.
+    // Only with "Follow your teams" set up, and the "Goal animation"
+    // setting can switch it off. Only ever runs awake: watch faces can't
+    // animate in always-on mode. Drawn with plain shapes from the elapsed
+    // time, so it still looks right if the watch redraws less often than
+    // asked.
+    //
+    // TESTING SWITCH. true = play it on every wrist raise with a made-up
+    // score, no team or key needed. MUST be false in anything exported for
+    // the Store.
+    const TEST_GOAL = false;
+    const GOAL_MS = 4000;
+    const GOAL_FRESH_SEC = 30 * 60; // older goals aren't news any more
+
+    private var _goalText as Lang.String or Null = null;
+    private var _goalStart as Lang.Number = 0;
+
+    function goalAnimationOn() as Lang.Boolean {
+        var on = Properties.getValue("GoalAnimation");
+        return !(on instanceof Lang.Boolean) || (on as Lang.Boolean);
+    }
+
+    function checkGoal() as Void {
+        TeamScoreLogic.goalPending = false;
+        var note = Storage.getValue("teamGoal");
+        if (note instanceof Lang.Dictionary) {
+            Storage.deleteValue("teamGoal"); // play once
+            var t = note["t"];
+            if (goalAnimationOn() && TeamScore.enabled()
+                    && note["text"] instanceof Lang.String && t instanceof Lang.Number
+                    && Time.now().value() - (t as Lang.Number) < GOAL_FRESH_SEC) {
+                startGoal(note["text"] as Lang.String);
+            }
+        }
+    }
+
+    function startGoal(text as Lang.String) as Void {
+        _goalText = text;
+        _goalStart = System.getTimer();
+        stopTicking();
+        if (_tickTimer != null) {
+            _tickTimer.start(method(:onTick), 100, true);
+        }
+        WatchUi.requestUpdate();
+    }
+
+    function drawGoal(dc as Graphics.Dc, w as Lang.Number, h as Lang.Number, text as Lang.String) as Void {
+        var ms = System.getTimer() - _goalStart;
+        var center = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
+        var beat = (ms / 250) % 2 == 0;
+
+        var cx = w * 0.5;
+
+        // Sunset sky in five flat bands, dusk blue down to gold.
+        var sky = [0x24365c, 0x5b4468, 0xa8545a, 0xe07b45, 0xf2a950] as Lang.Array<Lang.Number>;
+        for (var i = 0; i < sky.size(); i += 1) {
+            dc.setColor(sky[i], Graphics.COLOR_TRANSPARENT);
+            dc.fillRectangle(0, h * 0.108 * i, w, h * 0.108 + 1);
+        }
+
+        // Sun climbs out of the sea for 1.2 s (slowing down), then stays
+        // up with its rays turning and pulsing.
+        var p = (ms < 1200) ? ms / 1200.0 : 1.0;
+        p = 1.0 - (1.0 - p) * (1.0 - p);
+        var y = h * (0.66 - 0.34 * p);
+        var inner = h * 0.155;
+        var outer = h * (0.21 + 0.02 * Math.sin(ms / 160.0));
+        dc.setColor(0xffe2a0, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth((h * 0.016).toNumber());
+        for (var i = 0; i < 12; i += 1) {
+            var a = i * Math.PI / 6 + ms / 1500.0;
+            var c = Math.cos(a);
+            var s = Math.sin(a);
+            dc.drawLine(cx + c * inner, y + s * inner, cx + c * outer, y + s * outer);
+        }
+        dc.setPenWidth(1);
+        dc.fillCircle(cx, y, h * 0.125);
+
+        // Sea, drawn last so it hides the part of the sun still below the
+        // horizon, with a small flickering reflection.
+        dc.setColor(0x12303f, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(0, h * 0.54, w, h * 0.46 + 1);
+        dc.setColor(0xf2a950, Graphics.COLOR_TRANSPARENT);
+        for (var i = 0; i < 3; i += 1) {
+            var wide = w * ((((i % 2) == 0) == beat ? 0.26 : 0.18) - i * 0.04);
+            dc.fillRectangle(cx - wide / 2, h * (0.552 + i * 0.016), wide, h * 0.006 + 1);
+        }
+
+        // GOAL! pulses between two sizes and white/gold.
+        dc.setColor(beat ? FG : 0xffcc66, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(cx, h * 0.665, beat ? Graphics.FONT_LARGE : Graphics.FONT_MEDIUM, "GOAL!", center);
+        dc.setColor(FG, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(cx, h * 0.81, Graphics.FONT_MEDIUM, text, center);
     }
 
     // No onPartialUpdate - same reasoning as Ritmo (see that project's
@@ -188,6 +301,12 @@ class SantoriniSunsetView extends WatchUi.WatchFace {
     function draw(dc as Graphics.Dc, awake as Lang.Boolean) as Void {
         var w = dc.getWidth();
         var h = dc.getHeight();
+
+        var goal = _goalText;
+        if (awake && goal != null) {
+            drawGoal(dc, w, h, goal);
+            return;
+        }
 
         // BUG FIX: this used to clear to 0x0a1826 (a dark navy) in BOTH
         // states, then only draw the photo/vector background on top when

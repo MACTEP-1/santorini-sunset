@@ -18,7 +18,9 @@ using Toybox.WatchUi;
 // vivoactive5 dropped, Auto background (drawing on non-AMOLED screens).
 // 1.4.0 = follow up to 3 teams, one team per background check
 // (TeamScoreLogic.mc).
-const APP_VERSION = "1.4.0";
+// 1.5.0 = goal animation when a followed team scores, with an on/off
+// setting.
+const APP_VERSION = "1.5.0";
 
 // (:background) because Garmin also constructs the App class inside the
 // 5-minute background process of the optional Follow-a-team score line

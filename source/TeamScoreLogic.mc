@@ -65,6 +65,7 @@ module TeamScoreLogic {
     function merge(tid as Lang.Number, fresh as Lang.Array, now as Lang.Number) as Void {
         var keep = [] as Lang.Array<Lang.Dictionary>;
         var old = storedList();
+        noteGoal(old, fresh, now);
         for (var i = 0; i < old.size(); i += 1) {
             var o = old[i];
             if (o instanceof Lang.Dictionary && o["tid"] instanceof Lang.Number && o["tid"] != tid
@@ -80,6 +81,40 @@ module TeamScoreLogic {
             }
         }
         Storage.setValue("teamScore", { "t" => now, "m" => keep });
+    }
+
+    // Set when a goal was just noted, so the face only has to look in
+    // Storage when there's something new (and on each wrist raise).
+    var goalPending as Lang.Boolean = false;
+
+    // If a followed team's own goal count went up since the last fetch,
+    // leave a note for the face ("teamGoal"); it plays the goal animation
+    // on the next wrist raise. Goals against are ignored. Needs an earlier
+    // copy of the same match to compare with, so switching the feature on
+    // mid-match doesn't replay goals that already happened.
+    function noteGoal(old as Lang.Array, fresh as Lang.Array, now as Lang.Number) as Void {
+        for (var i = 0; i < fresh.size(); i += 1) {
+            var f = fresh[i];
+            if (f instanceof Lang.Dictionary && f["us"] instanceof Lang.String && matchRank(f, now) > 0) {
+                for (var j = 0; j < old.size(); j += 1) {
+                    var o = old[j];
+                    if (o instanceof Lang.Dictionary && o["tid"] == f["tid"] && contains([o], f)
+                            && ourGoals(f, f["us"] as Lang.String) > ourGoals(o, f["us"] as Lang.String)) {
+                        Storage.setValue("teamGoal", {
+                            "t" => now,
+                            "text" => "" + f["h"] + " " + f["hg"] + "-" + f["ag"] + " " + f["a"]
+                        });
+                        goalPending = true;
+                    }
+                }
+            }
+        }
+    }
+
+    // -1 (not known yet, i.e. before kickoff) counts as 0.
+    function ourGoals(m as Lang.Dictionary, side as Lang.String) as Lang.Number {
+        var g = side.equals("h") ? m["hg"] : m["ag"];
+        return (g instanceof Lang.Number && (g as Lang.Number) > 0) ? g as Lang.Number : 0;
     }
 
     function contains(list as Lang.Array, m as Lang.Dictionary) as Lang.Boolean {

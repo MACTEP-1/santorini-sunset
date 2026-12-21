@@ -485,4 +485,8 @@
     <setting propertyKey="@Properties.FootballDataKey" title="@Strings.SettingFootballDataKey">
         <settingConfig type="alphaNumeric"/>
     </setting>
+
+    <setting propertyKey="@Properties.GoalAnimation" title="@Strings.SettingGoalAnimation">
+        <settingConfig type="boolean"/>
+    </setting>
 </settings>

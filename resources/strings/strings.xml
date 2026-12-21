@@ -85,6 +85,7 @@
     <string id="SettingFollowTeam3Id">Team 3 (optional)</string>
     <string id="TeamNone">None</string>
     <string id="SettingFootballDataKey">Your football-data.org API key (free at football-data.org)</string>
+    <string id="SettingGoalAnimation">Goal animation (plays when one of your teams scores)</string>
     <string id="TeamOther">Other (enter team ID below)</string>
     <string id="Team102">Atalanta (Serie A)</string>
     <string id="Team103">Bologna (Serie A)</string>

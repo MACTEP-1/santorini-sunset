@@ -146,6 +146,10 @@ class TeamScoreService extends System.ServiceDelegate {
                     var small = shrink(m);
                     if (small != null) {
                         small["tid"] = _teamId;
+                        // Which side is ours - so only OUR goals trigger the
+                        // goal animation (see TeamScoreLogic.noteGoal).
+                        var ht = m["homeTeam"];
+                        small["us"] = (ht instanceof Lang.Dictionary && ht["id"] == _teamId) ? "h" : "a";
                         out.add(small);
                         System.println("TeamScore:   " + small["h"] + " v " + small["a"]
                             + " status=" + small["s"] + " kickoff=" + m["utcDate"]

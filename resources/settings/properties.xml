@@ -49,4 +49,7 @@
     <property id="FollowTeam2Id" type="number">0</property>
     <property id="FollowTeam3Id" type="number">0</property>
     <property id="FootballDataKey" type="string"></property>
+    <!-- 1.5.0: short animation when a followed team scores. Does nothing
+         unless FollowTeam is set up. -->
+    <property id="GoalAnimation" type="boolean">true</property>
 </properties>
